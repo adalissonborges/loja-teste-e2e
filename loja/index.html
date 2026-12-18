@@ -85,12 +85,19 @@ function renderProdutos(filtro = "") {
 function totalCarrinho() { return carrinho.reduce((s, p) => s + p.preco, 0); }
 
 function renderCarrinho() {
-  document.getElementById("qtd-carrinho").textContent = carrinho.length;
-  document.getElementById("itens-carrinho").innerHTML =
-    carrinho.map(p => `<li>${p.nome} — ${fmt(p.preco)}</li>`).join("");
-  document.getElementById("total").textContent = fmt(totalCarrinho());
-  document.getElementById("ir-checkout").disabled = carrinho.length === 0;
-}
+   document.getElementById("qtd-carrinho").textContent = carrinho.length;
+    document.getElementById("itens-carrinho").innerHTML =
+     carrinho.map((p, i) =>
+     `<li>${p.nome} — ${fmt(p.preco)}
+      <button data-remover="${i}">Remover</button></li>`).join("");
+   document.getElementById("total").textContent = fmt(totalCarrinho());
+   document.getElementById("ir-checkout").disabled = carrinho.length === 0;
+   document.querySelectorAll("[data-remover]").forEach(b =>
+   b.onclick = () => {
+   carrinho.splice(Number(b.dataset.remover), 1);
+   renderCarrinho();
+    });
+ }
 
 document.getElementById("busca").oninput = e => renderProdutos(e.target.value);
 document.getElementById("ir-checkout").onclick = () =>
