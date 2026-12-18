@@ -86,3 +86,10 @@ def test_compra_completa_com_cupom(loja: Page):
     # 899,00 com 10% de desconto = 809,10
     expect(loja.locator("#total-pago")).to_have_text("R$ 809,10")
     expect(loja.locator("#nome-cliente")).to_have_text("Adálisson Borges")
+    def test_remover_do_carrinho(loja: Page):
+            adicionar(loja, "Teclado mecânico")
+                adicionar(loja, "Mouse sem fio")
+                    loja.locator("#itens-carrinho li", has_text="Teclado").get_by_role(
+                            "button", name="Remover").click()
+                                expect(loja.locator("#qtd-carrinho")).to_have_text("1")
+                                    expect(loja.locator("#total")).to_have_text("R$ 129,90")
