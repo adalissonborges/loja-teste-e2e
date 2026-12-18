@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Loja Teste — QA</title>
+<style>
+  body { font-family: sans-serif; margin: 2rem; }
+  .produto { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: .5rem 0; }
+  button { cursor: pointer; padding: .4rem 1rem; }
+  #carrinho, #checkout, #confirmacao { margin-top: 2rem; }
+  .oculto { display: none; }
+  label { display: block; margin: .5rem 0; }
+</style>
+</head>
+<body>
+<h1>Loja Teste</h1>
+
+<label>Buscar produto
+  <input id="busca" type="text" placeholder="Ex.: teclado">
+</label>
+
+<section id="produtos"></section>
+
+<section id="carrinho">
+  <h2>Carrinho (<span id="qtd-carrinho">0</span>)</h2>
+  <ul id="itens-carrinho"></ul>
+  <p>Total: <strong id="total">R$ 0,00</strong></p>
+  <button id="ir-checkout" disabled>Finalizar compra</button>
+</section>
+
+<section id="checkout" class="oculto">
+  <h2>Checkout</h2>
+  <label>Nome <input id="nome" type="text"></label>
+  <label>Email <input id="email" type="email"></label>
+  <label>Endereço <input id="endereco" type="text"></label>
+  <label>Pagamento
+    <select id="pagamento">
+      <option value="pix">Pix</option>
+      <option value="cartao">Cartão de crédito</option>
+      <option value="boleto">Boleto</option>
+    </select>
+  </label>
+  <label>Cupom <input id="cupom" type="text" placeholder="QA10 = 10% off"></label>
+  <p id="erro-checkout" style="color:red"></p>
+  <button id="confirmar">Confirmar pedido</button>
+</section>
+
+<section id="confirmacao" class="oculto">
+  <h2>Pedido confirmado!</h2>
+  <p>Número do pedido: <strong id="numero-pedido"></strong></p>
+  <p>Total pago: <strong id="total-pago"></strong></p>
+  <p>Obrigado pela compra, <span id="nome-cliente"></span>!</p>
+</section>
+
+<script>
+const catalogo = [
+  { id: 1, nome: "Teclado mecânico", preco: 299.90 },
+  { id: 2, nome: "Mouse sem fio", preco: 129.90 },
+  { id: 3, nome: "Monitor 24 polegadas", preco: 899.00 },
+  { id: 4, nome: "Headset gamer", preco: 349.90 },
+  { id: 5, nome: "Cadeira ergonômica", preco: 1199.00 },
+];
+let carrinho = [];
+
+const fmt = v => "R$ " + v.toFixed(2).replace(".", ",");
+
+function renderProdutos(filtro = "") {
+  const secao = document.getElementById("produtos");
+  secao.innerHTML = "";
+  catalogo
+    .filter(p => p.nome.toLowerCase().includes(filtro.toLowerCase()))
+    .forEach(p => {
+      const div = document.createElement("div");
+      div.className = "produto";
+      div.innerHTML = `<h3>${p.nome}</h3><p>${fmt(p.preco)}</p>
+        <button data-add="${p.id}">Adicionar ao carrinho</button>`;
+      secao.appendChild(div);
+    });
+  if (!secao.children.length)
+    secao.innerHTML = "<p>Nenhum produto encontrado.</p>";
+  secao.querySelectorAll("[data-add]").forEach(b =>
+    b.onclick = () => { carrinho.push(catalogo.find(p => p.id == b.dataset.add)); renderCarrinho(); });
+}
+
+function totalCarrinho() { return carrinho.reduce((s, p) => s + p.preco, 0); }
+
+function renderCarrinho() {
+  document.getElementById("qtd-carrinho").textContent = carrinho.length;
+  document.getElementById("itens-carrinho").innerHTML =
+    carrinho.map(p => `<li>${p.nome} — ${fmt(p.preco)}</li>`).join("");
+  document.getElementById("total").textContent = fmt(totalCarrinho());
+  document.getElementById("ir-checkout").disabled = carrinho.length === 0;
+}
+
+document.getElementById("busca").oninput = e => renderProdutos(e.target.value);
+document.getElementById("ir-checkout").onclick = () =>
+  document.getElementById("checkout").classList.remove("oculto");
+
+document.getElementById("confirmar").onclick = () => {
+  const nome = document.getElementById("nome").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const endereco = document.getElementById("endereco").value.trim();
+  const cupom = document.getElementById("cupom").value.trim().toUpperCase();
+  const erro = document.getElementById("erro-checkout");
+  if (!nome || !email.includes("@") || !endereco) {
+    erro.textContent = "Preencha nome, email válido e endereço.";
+    return;
+  }
+  erro.textContent = "";
+  let total = totalCarrinho();
+  if (cupom === "QA10") total *= 0.9;
+  document.getElementById("numero-pedido").textContent =
+    "PED-" + Math.floor(100000 + Math.random() * 900000);
+  document.getElementById("total-pago").textContent = fmt(total);
+  document.getElementById("nome-cliente").textContent = nome;
+  document.getElementById("checkout").classList.add("oculto");
+  document.getElementById("confirmacao").classList.remove("oculto");
+};
+
+renderProdutos();
+renderCarrinho();
+</script>
+</body>
+</html>
